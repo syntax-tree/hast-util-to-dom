@@ -7,6 +7,7 @@
   ],
   "dependencies": {
     "@types/hast": "^3.0.0",
+    "mdast-util-to-hast": "^13.0.0",
     "property-information": "^7.0.0",
     "web-namespaces": "^2.0.0"
   },

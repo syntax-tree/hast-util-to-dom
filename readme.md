@@ -123,6 +123,9 @@ Configuration (TypeScript type).
 
 * `afterTransform` ([`AfterTransform`][api-after-transform], optional)
   — callback called when each node is transformed
+* `allowDangerousHtml` (`boolean`, default: `false`)
+  — whether to parse `raw` nodes as HTML;
+  normally they become text
 * `document` ([`Document`][mozilla-document], default: `globalThis.document`)
   — document interface to use
 * `fragment` (`boolean`, default: `false`)
@@ -177,6 +180,10 @@ Use of `hast-util-to-dom` can open you up to a
 [cross-site scripting (XSS)][wikipedia-xss] attack if the hast tree is unsafe.
 Use [`hast-util-sanitize`][github-hast-util-sanitize] to make the hast tree
 safe.
+`allowDangerousHtml: true` makes this worse,
+as `raw` nodes are not sanitized:
+use [`hast-util-raw`][github-hast-util-raw] to parse them into the tree
+before sanitizing instead.
 
 ## Related
 
@@ -242,6 +249,8 @@ or community you agree to abide by its terms.
 [github-hast-nodes]: https://github.com/syntax-tree/hast#nodes
 
 [github-hast-util-from-dom]: https://github.com/syntax-tree/hast-util-from-dom
+
+[github-hast-util-raw]: https://github.com/syntax-tree/hast-util-raw
 
 [github-hast-util-sanitize]: https://github.com/syntax-tree/hast-util-sanitize
 

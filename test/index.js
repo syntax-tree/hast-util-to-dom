@@ -93,6 +93,27 @@ test('toDom', async function (t) {
     )
   })
 
+  await t.test('should create a text node for `raw`', async function () {
+    assert.equal(
+      serializeNodeToHtmlString(toDom({type: 'raw', value: '<b>hi</b>'})),
+      '&lt;b&gt;hi&lt;/b&gt;'
+    )
+  })
+
+  await t.test(
+    'should parse `raw` w/ `allowDangerousHtml: true`',
+    async function () {
+      assert.equal(
+        serializeNodeToHtmlString(
+          toDom(h('p', [{type: 'raw', value: '<b>hi</b>'}]), {
+            allowDangerousHtml: true
+          })
+        ),
+        '<p><b>hi</b></p>'
+      )
+    }
+  )
+
   await t.test('should create an element node', async function () {
     assert.equal(serializeNodeToHtmlString(toDom(h('div'))), '<div></div>')
   })

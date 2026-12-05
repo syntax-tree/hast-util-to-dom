@@ -23,6 +23,7 @@ const xoConfig = [
       'unicorn/max-nested-calls': 'off',
       'unicorn/no-array-sort': 'off',
       'unicorn/prefer-continue': 'off',
+      'unicorn/prefer-early-return': 'off',
       'unicorn/prefer-https': 'off',
       'unicorn/prefer-simple-condition-first': 'off',
       'unicorn/prefer-string-replace-all': 'off',
