@@ -324,27 +324,42 @@ test('toDom', async function (t) {
   await t.test('should support a given document', async function () {
     const partialDocument = {
       /**
+       * Create an element, turning `h1` into `h2`.
+       *
        * @param {string} namespace
+       *   Namespace.
        * @param {string} tagName
+       *   Tag name.
        * @returns {Element}
+       *   Element.
        */
       createElementNS(namespace, tagName) {
         const name = tagName === 'h1' ? 'h2' : tagName
         return document.createElementNS(namespace, name)
       },
       /**
+       * Create a text node, in uppercase.
+       *
        * @param {string} value
+       *   Value.
        * @returns {Text}
+       *   Text node.
        */
       createTextNode(value) {
         return document.createTextNode(value.toUpperCase())
       },
       implementation: {
         /**
+         * Create a document.
+         *
          * @param {string} namespace
+         *   Namespace.
          * @param {string} qualifiedName
+         *   Qualified name of the document element.
          * @param {DocumentType} documentType
+         *   Doctype.
          * @returns {Document}
+         *   Document.
          */
         createDocument(namespace, qualifiedName, documentType) {
           return document.implementation.createDocument(
@@ -415,7 +430,7 @@ test('toDom', async function (t) {
     'should ignore data properties when value is `NaN`',
     async function () {
       assert.equal(
-        serializeNodeToHtmlString(toDom(h('div', {dataTest: Number.NaN}))),
+        serializeNodeToHtmlString(toDom(h('div', {dataTest: NaN}))),
         '<div></div>'
       )
     }
