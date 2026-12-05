@@ -496,6 +496,19 @@ test('toDom', async function (t) {
       [h('html', [h('title', 'Hi')]), '<html><title>Hi</title></html>']
     ])
   })
+
+  await t.test(
+    'should ignore `content` on elements other than HTML templates',
+    async function () {
+      const node = s('template')
+      node.content = {type: 'root', children: [s('circle')]}
+
+      assert.equal(
+        serializeNodeToHtmlString(toDom(s('svg', [node]))),
+        '<svg><template/></svg>'
+      )
+    }
+  )
 })
 
 test('fixtures', async function (t) {
