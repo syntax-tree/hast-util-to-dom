@@ -5,7 +5,7 @@
 [![Downloads][badge-downloads-image]][badge-downloads-url]
 [![Size][badge-size-image]][badge-size-url]
 
-[hast][github-hast] utility to transform to a [DOM][mozilla-dom] tree.
+**[hast][github-hast]** utility to transform to a [DOM][mozilla-dom] tree.
 
 ## Contents
 
@@ -14,11 +14,10 @@
 * [Install](#install)
 * [Use](#use)
 * [API](#api)
-  * [`toDom(tree[, options])`](#todomtree-options)
   * [`AfterTransform`](#aftertransform)
   * [`Options`](#options)
+  * [`toDom(tree[, options])`](#todomtree-options)
 * [Syntax tree](#syntax-tree)
-* [Types](#types)
 * [Compatibility](#compatibility)
 * [Security](#security)
 * [Related](#related)
@@ -56,12 +55,6 @@ install with [npm][npmjs-install]:
 npm install hast-util-to-dom
 ```
 
-In Deno with [`esm.sh`][esmsh]:
-
-```js
-import {toDom} from 'https://esm.sh/hast-util-to-dom@4'
-```
-
 In browsers with [`esm.sh`][esmsh]:
 
 ```html
@@ -79,8 +72,8 @@ Say our page `example.html` looks as follows:
 <title>Example</title>
 <body>
   <script type="module">
-    import {h} from 'https://esm.sh/hastscript?bundle'
-    import {toDom} from 'https://esm.sh/hast-util-to-dom?bundle'
+    import {h} from 'https://esm.sh/hastscript@9?bundle'
+    import {toDom} from 'https://esm.sh/hast-util-to-dom@4?bundle'
 
     const tree = h('main', [
       h('h1', 'Hi'),
@@ -91,32 +84,21 @@ Say our page `example.html` looks as follows:
   </script>
 ```
 
-Now running `open example.html` shows the
+…now running `open example.html` shows the
 `main`,
 `h1`,
-and `p` elements on the page.
+and
+`p`
+elements on the page.
 
 ## API
 
 This package exports the identifier [`toDom`][api-to-dom].
 There is no default export.
-
-### `toDom(tree[, options])`
-
-Turn a hast tree into a DOM tree.
-
-###### Parameters
-
-* `tree`
-  ([`HastNode`][github-hast-nodes])
-  — tree to transform
-* `options`
-  ([`Options`][api-options], optional)
-  — configuration
-
-###### Returns
-
-DOM node ([`DomNode`][mozilla-dom-node]).
+It exports the additional [TypeScript][] types
+[`AfterTransform`][api-after-transform]
+and
+[`Options`][api-options].
 
 ### `AfterTransform`
 
@@ -126,12 +108,12 @@ Callback called when each node is transformed (TypeScript type).
 
 * `hastNode` ([`HastNode`][github-hast-nodes])
   — hast node that was handled
-* `domNode` ([`DomNode`][mozilla-dom-node])
+* `domNode` ([`Node`][mozilla-node])
   — corresponding DOM node
 
 ###### Returns
 
-Nothing.
+Nothing (`undefined`).
 
 ### `Options`
 
@@ -139,28 +121,43 @@ Configuration (TypeScript type).
 
 ###### Fields
 
-* `afterTransform`
-  ([`AfterTransform`][api-after-transform], optional)
+* `afterTransform` ([`AfterTransform`][api-after-transform], optional)
   — callback called when each node is transformed
-* `document`
-  (`Document`, default: `globalThis.document`)
-  — document interface to use.
-* `fragment`
-  (`boolean`, default: `false`)
-  — whether to return a DOM fragment (`true`) or a whole document (`false`)
-* `namespace`
-  (`string`, default: depends)
-  — namespace to use to create elements
+* `document` ([`Document`][mozilla-document], default: `globalThis.document`)
+  — document interface to use
+* `fragment` (`boolean`, default: `false`)
+  — whether to create a DOM fragment (`true`) or an `html` element (`false`)
+  for a root without an `html` element;
+  roots that are empty or have an `html` element always create a document
+* `namespace` (`string`, default: `xmlns` of an `html` element, if any)
+  — namespace to use to create elements;
+  `svg` elements in HTML always switch to the SVG namespace
+
+### `toDom(tree[, options])`
+
+Turn a hast tree into a DOM tree.
+
+###### Parameters
+
+* `tree` ([`HastNode`][github-hast-nodes], required)
+  — tree to transform
+* `options` ([`Options`][api-options], optional)
+  — configuration
+
+###### Returns
+
+Equivalent DOM node
+([`Comment`][mozilla-comment],
+[`Document`][mozilla-document],
+[`DocumentFragment`][mozilla-document-fragment],
+[`DocumentType`][mozilla-document-type],
+[`Element`][mozilla-element],
+or
+[`Text`][mozilla-text]).
 
 ## Syntax tree
 
 The syntax tree is [hast][github-hast].
-
-## Types
-
-This package is fully typed with [TypeScript][].
-It exports the additional types [`AfterTransform`][api-after-transform] and
-[`Options`][api-options].
 
 ## Compatibility
 
@@ -177,21 +174,24 @@ compatible with Node.js 16.
 
 Use of `hast-util-to-dom` can open you up to a
 [cross-site scripting (XSS)][wikipedia-xss] attack if the hast tree is unsafe.
-Use [`hast-util-santize`][github-hast-util-sanitize] to make the hast tree
+Use [`hast-util-sanitize`][github-hast-util-sanitize] to make the hast tree
 safe.
 
 ## Related
 
-* [`hast-util-sanitize`][github-hast-util-sanitize]
-  — sanitize hast nodes
-* [`hast-util-to-html`](https://github.com/syntax-tree/hast-util-to-html)
-  — serialize as HTML
-* [`hast-util-from-dom`][github-hast-util-from-dom]
+* [`syntax-tree/hast-util-from-dom`][github-hast-util-from-dom]
   — create a hast tree from a DOM tree
+* [`syntax-tree/hast-util-sanitize`][github-hast-util-sanitize]
+  — sanitize hast nodes
+* [`syntax-tree/hast-util-to-html`][github-hast-util-to-html]
+  — serialize as HTML
+* [`rehypejs/rehype-dom`][github-rehype-dom]
+  — use rehype in browsers through the DOM
 
 ## Contribute
 
-See [`contributing.md`][health-contributing]
+See
+[`contributing.md`][health-contributing]
 in
 [`syntax-tree/.github`][health]
 for ways to get started.
@@ -204,7 +204,7 @@ or community you agree to abide by its terms.
 
 ## License
 
-[ISC][file-license] © [Keith McKnight][mcknight]
+[ISC][file-license] © [Keith McKnight][keith-mcknight]
 
 <!-- Definitions -->
 
@@ -244,7 +244,11 @@ or community you agree to abide by its terms.
 
 [github-hast-util-sanitize]: https://github.com/syntax-tree/hast-util-sanitize
 
+[github-hast-util-to-html]: https://github.com/syntax-tree/hast-util-to-html
+
 [github-jsdom]: https://github.com/jsdom/jsdom
+
+[github-rehype-dom]: https://github.com/rehypejs/rehype-dom
 
 [github-rehype-dom-stringify]: https://github.com/rehypejs/rehype-dom/tree/main/packages/rehype-dom-stringify
 
@@ -256,11 +260,23 @@ or community you agree to abide by its terms.
 
 [health-support]: https://github.com/syntax-tree/.github/blob/main/support.md
 
-[mcknight]: https://keith.mcknig.ht
+[keith-mcknight]: https://keith.mcknig.ht
+
+[mozilla-comment]: https://developer.mozilla.org/docs/Web/API/Comment
+
+[mozilla-document]: https://developer.mozilla.org/docs/Web/API/Document
+
+[mozilla-document-fragment]: https://developer.mozilla.org/docs/Web/API/DocumentFragment
+
+[mozilla-document-type]: https://developer.mozilla.org/docs/Web/API/DocumentType
 
 [mozilla-dom]: https://developer.mozilla.org/docs/Web/API/Document_Object_Model
 
-[mozilla-dom-node]: https://developer.mozilla.org/docs/Web/API/Node
+[mozilla-element]: https://developer.mozilla.org/docs/Web/API/Element
+
+[mozilla-node]: https://developer.mozilla.org/docs/Web/API/Node
+
+[mozilla-text]: https://developer.mozilla.org/docs/Web/API/Text
 
 [npmjs-install]: https://docs.npmjs.com/cli/install
 
