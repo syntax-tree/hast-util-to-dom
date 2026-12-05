@@ -12,7 +12,8 @@ import {toDom} from 'hast-util-to-dom'
 import serialize from 'w3c-xmlserializer'
 import {webNamespaces} from 'web-namespaces'
 
-const {document} = new JSDOM().window
+const {window} = new JSDOM()
+const {document} = window
 
 globalThis.document = document
 
@@ -162,6 +163,66 @@ test('toDom', async function (t) {
       '<g id="foo" class="bar"><circle/></g>'
     )
   })
+
+  await t.test('should create MathML elements', async function () {
+    assert.equal(innermostNamespace(h('math')), webNamespaces.mathml)
+  })
+
+  await t.test('should switch to HTML in `foreignObject`', async function () {
+    assert.equal(
+      innermostNamespace(s('svg', s('foreignObject', h('b')))),
+      webNamespaces.html
+    )
+  })
+
+  await t.test('should switch to HTML in `mi`', async function () {
+    assert.equal(
+      innermostNamespace(h('math', h('mi', h('b')))),
+      webNamespaces.html
+    )
+  })
+
+  await t.test(
+    'should not switch to HTML on `mglyph` in `mi`',
+    async function () {
+      assert.equal(
+        innermostNamespace(h('math', h('mi', h('mglyph')))),
+        webNamespaces.mathml
+      )
+    }
+  )
+
+  await t.test(
+    'should switch to HTML in `annotation-xml` w/ an HTML encoding',
+    async function () {
+      assert.equal(
+        innermostNamespace(
+          h('math', h('annotation-xml', {encoding: 'Text/HTML'}, h('b')))
+        ),
+        webNamespaces.html
+      )
+    }
+  )
+
+  await t.test(
+    'should not switch to HTML in `annotation-xml` w/o an HTML encoding',
+    async function () {
+      assert.equal(
+        innermostNamespace(h('math', h('annotation-xml', h('mrow')))),
+        webNamespaces.mathml
+      )
+    }
+  )
+
+  await t.test(
+    'should switch to SVG on `svg` in `annotation-xml`',
+    async function () {
+      assert.equal(
+        innermostNamespace(h('math', h('annotation-xml', s('svg')))),
+        webNamespaces.svg
+      )
+    }
+  )
 
   await t.test(
     'should create an input node with some attributes',
@@ -547,6 +608,23 @@ test('fixtures', async function (t) {
 })
 
 /**
+ * Get the namespace of the innermost element of a tree.
+ *
+ * @param {Nodes} tree
+ *   hast tree.
+ * @returns {string | null}
+ *   Namespace.
+ */
+function innermostNamespace(tree) {
+  let node = toDom(tree)
+  assert.ok(node instanceof window.Element)
+
+  while (node.lastElementChild) node = node.lastElementChild
+
+  return node.namespaceURI
+}
+
+/**
  * Serialize a DOM node as HTML.
  *
  * @param {Node} node
@@ -564,4 +642,5 @@ function serializeNodeToHtmlString(node) {
   return serialized
     .replace(new RegExp(` xmlns="${webNamespaces.html}"`, 'g'), '')
     .replace(new RegExp(`(<(?:g|svg)) xmlns="${webNamespaces.svg}"`, 'g'), '$1')
+    .replace(new RegExp(`(<math) xmlns="${webNamespaces.mathml}"`, 'g'), '$1')
 }

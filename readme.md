@@ -131,7 +131,8 @@ Configuration (TypeScript type).
   roots that are empty or have an `html` element always create a document
 * `namespace` (`string`, default: `xmlns` of an `html` element, if any)
   — namespace to use to create elements;
-  `svg` elements in HTML always switch to the SVG namespace
+  `svg` and `math` elements in HTML switch to SVG and MathML,
+  and integration points in them (such as `foreignObject`) switch back
 
 ### `toDom(tree[, options])`
 

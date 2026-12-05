@@ -16,6 +16,7 @@ const xoConfig = [
       'jsdoc/check-line-alignment': 'off',
       'jsdoc/informative-docs': 'off',
       'jsdoc/require-asterisk-prefix': 'off',
+      'jsdoc/require-returns-check': 'off',
       'prefer-arrow-callback': 'off',
       'require-unicode-regexp': 'off',
       'unicorn/consistent-boolean-name': 'off',
